@@ -125,6 +125,8 @@ function Review({ id, onClose, onDone }) {
   const fields = Array.from(new Set([...Object.keys(r.kind === 'update' ? r.payload : {}), ...Object.keys(r.current || {})]));
 
   const act = async (approve) => {
+    // A note usually explains a rejection: make sure "Approve" with a note is meant.
+    if (approve && note.trim() && !window.confirm(tl('You wrote a note. Approve anyway? To refuse this request with your note, press Reject instead.'))) return;
     setBusy(true);
     setErrors({});
     try {

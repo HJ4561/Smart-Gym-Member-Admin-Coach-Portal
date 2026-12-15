@@ -31,6 +31,13 @@ function Field({ label, error, children, className = '' }) {
   );
 }
 
+/** A website-list facility keeps its name in data.title ({en, ar}); older rows may carry name / name_ar. */
+function facilityName(x) {
+  const t = x?.data?.title;
+  const text = typeof t === 'string' ? t : (isAr ? t?.ar || t?.en : t?.en || t?.ar);
+  return text || (isAr && x.name_ar) || x.name || tl('Facility');
+}
+
 export default function DeskWalkIn() {
   const gate = useLocation().pathname.startsWith('/admin') ? '/admin/member-lookup' : '/desk/gate';
   const [f, setF] = useState(EMPTY);
@@ -143,7 +150,7 @@ export default function DeskWalkIn() {
                   {bookable.map((x) => (
                     <label key={x.id} className={`flex items-center gap-2 px-3 py-2 rounded border text-[13px] cursor-pointer ${f.facilities.includes(x.id) ? 'border-primary-container bg-primary-container/10' : 'border-[#1a1a1e]'}`}>
                       <input type="checkbox" checked={f.facilities.includes(x.id)} onChange={() => toggleFacility(x.id)} />
-                      {(isAr && x.name_ar) || x.name} · {formatSAR(x.monthly_price)}{tl('/mo')}
+                      {facilityName(x)} · {formatSAR(x.monthly_price)}{tl('/mo')}
                     </label>
                   ))}
                 </div>
