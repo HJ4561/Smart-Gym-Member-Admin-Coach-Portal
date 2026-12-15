@@ -101,6 +101,14 @@ export const authService = {
     return data;
   },
 
+  /** PATCH /auth/me/ with a new profile photo (JPEG, PNG or WebP, under 4 MB) → the updated user. */
+  async uploadAvatar(file) {
+    const form = new FormData();
+    form.append('avatar', file);
+    const { data } = await api.patch('/auth/me/', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    return data;
+  },
+
   /** POST /auth/change-password/ — 400 carries field errors (old_password, new_password, …). */
   async changePassword(oldPassword, newPassword, newPasswordConfirm) {
     // This browser stays trusted (other devices ask for a code again).

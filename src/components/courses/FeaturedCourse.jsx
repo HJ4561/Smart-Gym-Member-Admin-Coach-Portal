@@ -27,7 +27,7 @@ export default function FeaturedCourse({ course, enrolled, onEnroll }) {
   ];
 
   const image = course.cover_image_url;
-  const rating = course.rating || '—';
+  const rating = Number(course.rating) > 0 ? Number(course.rating).toFixed(1) : tl('New');
   const enrolledCount = course.total_enrolled || 0;
 
   return (

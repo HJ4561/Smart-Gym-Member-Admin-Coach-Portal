@@ -85,7 +85,6 @@ import { NutritionClient, NutritionClients, NutritionHome, NutritionProfile } fr
 
 // Shared
 import Login from './pages/Login';
-import AdminLogin from './pages/AdminLogin';
 import NotFound from './pages/NotFound';
 import { tl } from './i18n';
 
@@ -176,6 +175,13 @@ function AdminProtectedRoute({ children }) {
 }
 
 
+/** The old per-role sign-in addresses forward to /login, keeping ?next= and the like. */
+function ToLogin() {
+  const { search } = useLocation();
+  return <Navigate to={`/login${search}`} replace />;
+}
+
+
 /* ============================================
    COACH PROTECTED ROUTE
    ============================================ */
@@ -183,7 +189,7 @@ function CoachProtectedRoute({ children }) {
   const { user, isAuthenticated, loading, mustChangePassword } = useAuth();
 
   if (loading) return <AuthLoader />;
-  if (!isAuthenticated) return <Navigate to="/coach/login" replace />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (mustChangePassword) return <Navigate to={CHANGE_PASSWORD_PATH} replace />;
   if (!isCoach(user)) return <Navigate to={homeFor(user)} replace />;
   return children;
@@ -197,7 +203,7 @@ function TeamProtectedRoute({ allowed, children }) {
   const { user, isAuthenticated, loading, mustChangePassword } = useAuth();
 
   if (loading) return <AuthLoader />;
-  if (!isAuthenticated) return <Navigate to="/staff/login" replace />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (mustChangePassword) return <Navigate to={CHANGE_PASSWORD_PATH} replace />;
   if (!allowed(user)) return <Navigate to={homeFor(user)} replace />;
   return children;
@@ -251,9 +257,10 @@ function App() {
     <Routes>
       {/* ============ PUBLIC / AUTH ============ */}
       <Route path="/login" element={<Login />} />
-      <Route path="/admin/login" element={<AdminLogin />} />
-      <Route path="/coach/login" element={<AdminLogin variant="coach" />} />
-      <Route path="/staff/login" element={<AdminLogin variant="staff" />} />
+      {/* One sign-in page for everyone: the old admin / coach / team addresses (saved links, emails) open it. */}
+      <Route path="/admin/login" element={<ToLogin />} />
+      <Route path="/coach/login" element={<ToLogin />} />
+      <Route path="/staff/login" element={<ToLogin />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/admin/forgot-password" element={<ForgotPassword staff />} />

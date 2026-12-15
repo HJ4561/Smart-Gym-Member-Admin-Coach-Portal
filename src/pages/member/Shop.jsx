@@ -23,8 +23,56 @@ const ORDER_STATUS = {
   refunded: { label: tl("Refunded"), cls: 'bg-error/20 text-error' },
 };
 
+/** The items, prices, discount, VAT and pickup of one order, loaded when the member opens it. */
+function OrderDetail({ orderNumber }) {
+  const { data: d, loading } = useApi(() => shopService.order(orderNumber), [orderNumber], { showError: false });
+  if (loading && !d) return <div className="h-16 rounded bg-surface-container-high animate-pulse" />;
+  if (!d) return <p className="text-[12px] text-error">{tl("Couldn’t load this order. Try again.")}</p>;
+  const when = (v) => (v ? new Date(v).toLocaleString(locale) : null);
+  return (
+    <div className="flex flex-col gap-3 text-[13px]">
+      <table className="w-full">
+        <thead>
+          <tr className="text-left text-[10px] uppercase tracking-wider text-on-surface-variant border-b border-surface-container-high">
+            <th className="py-2 pr-3">{tl("Item")}</th><th className="py-2 pr-3 text-right">{tl("Qty")}</th>
+            <th className="py-2 pr-3 text-right">{tl("Price")}</th><th className="py-2 text-right">{tl("Total")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(d.items || []).map((it) => (
+            <tr key={it.id} className="border-b border-surface-container-high last:border-0">
+              <td className="py-2 pr-3 text-on-surface">{it.product_name}<div className="text-[11px] text-on-surface-variant">{it.product_sku}</div></td>
+              <td className="py-2 pr-3 text-right">{it.quantity}</td>
+              <td className="py-2 pr-3 text-right whitespace-nowrap">{formatSAR(it.unit_price)}</td>
+              <td className="py-2 text-right whitespace-nowrap">{formatSAR(it.line_total)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 self-end min-w-[220px]">
+        <dt className="text-on-surface-variant">{tl("Subtotal")}</dt><dd className="text-right">{formatSAR(d.subtotal)}</dd>
+        {Number(d.discount) > 0 && (<>
+          <dt className="text-on-surface-variant">{d.promo_code ? tl("Discount ({0})", { 0: d.promo_code }) : tl("Discount")}</dt>
+          <dd className="text-right text-emerald-400">−{formatSAR(d.discount)}</dd>
+        </>)}
+        <dt className="text-on-surface-variant">{tl("VAT")}</dt><dd className="text-right">{formatSAR(d.tax)}</dd>
+        <dt className="text-on-surface font-bold">{tl("Total")}</dt><dd className="text-right text-on-surface font-bold">{formatSAR(d.total)}</dd>
+      </dl>
+      <div className="flex flex-wrap gap-x-6 gap-y-1 text-[12px] text-on-surface-variant">
+        <span>{d.delivery_method === 'counter'
+          ? tl("Pick up at the front desk")
+          : d.locker_number ? tl("Delivered to locker {0}", { 0: d.locker_number }) : tl("Delivered to your locker")}</span>
+        {when(d.ready_at) && <span>{tl("Ready: {0}", { 0: when(d.ready_at) })}</span>}
+        {when(d.completed_at) && <span>{tl("Collected: {0}", { 0: when(d.completed_at) })}</span>}
+      </div>
+      {d.notes && <p className="text-[12px] text-on-surface-variant whitespace-pre-line">{d.notes}</p>}
+    </div>
+  );
+}
+
 export default function Shop() {
   const [activeCategory, setActiveCategory] = useState('all');
+  const [openOrder, setOpenOrder] = useState(null);     // order number whose details are shown
   const [search, setSearch] = useState('');
   const [cartOpen, setCartOpen] = useState(false);
   const [params, setParams] = useSearchParams();
@@ -223,14 +271,22 @@ export default function Shop() {
           ) : orders.map((o) => {
             const st = ORDER_STATUS[o.status] || { label: o.status, cls: 'bg-surface-container-high text-on-surface-variant' };
             return (
-              <div key={o.id} className="bg-surface-container rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div className="flex flex-col">
-                  <span className="font-title-md text-title-md text-on-surface">{o.order_number}</span>
+              <div key={o.id} className="bg-surface-container rounded-xl p-4 flex flex-col gap-3">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <button type="button" className="flex flex-col text-left group" aria-expanded={openOrder === o.order_number}
+                  onClick={() => setOpenOrder((cur) => (cur === o.order_number ? null : o.order_number))}>
+                  <span className="font-title-md text-title-md text-on-surface flex items-center gap-1">
+                    {o.order_number}
+                    <span className="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-primary" aria-hidden="true">
+                      {openOrder === o.order_number ? 'expand_less' : 'expand_more'}
+                    </span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-primary">{openOrder === o.order_number ? tl("Hide details") : tl("Details")}</span>
+                  </span>
                   <span className="text-on-surface-variant text-[12px]">
                     {new Date(o.created_at).toLocaleString(locale)} · {o.item_count} item{o.item_count === 1 ? '' : 's'} ·{' '}
                     {o.delivery_method === 'counter' ? tl("Front desk pickup") : tl("Locker {0}", { 0: o.locker_number || '' })}
                   </span>
-                </div>
+                </button>
                 <div className="flex items-center gap-3 flex-wrap">
                   <span className="font-title-md text-title-md text-on-surface">{formatSAR(o.total)}</span>
                   <span className={`px-2 py-1 rounded text-[9px] font-bold uppercase tracking-wider ${st.cls}`}>{st.label}</span>
@@ -243,6 +299,10 @@ export default function Shop() {
                     </>
                   )}
                 </div>
+              </div>
+              {openOrder === o.order_number && (
+                <div className="border-t border-surface-container-high pt-3"><OrderDetail orderNumber={o.order_number} /></div>
+              )}
               </div>
             );
           })}
@@ -370,15 +430,19 @@ export default function Shop() {
                     )}
                   </div>
 
-                  <div className="absolute top-3 right-3 px-2 py-1 rounded bg-surface-container-lowest/90 text-[10px] flex items-center gap-1">
-                    <span
-                      className="material-symbols-outlined text-primary-container text-[12px]"
-                      style={{ fontVariationSettings: "'FILL' 1" }}
-                    >
-                      star
-                    </span>
-                    {Number(p.rating).toFixed(1)}
-                  </div>
+                  {/* A rating only when real reviews stand behind it (no made-up stars). */}
+                  {Number(p.total_reviews) > 0 && Number(p.rating) > 0 && (
+                    <div className="absolute top-3 right-3 px-2 py-1 rounded bg-surface-container-lowest/90 text-[10px] flex items-center gap-1"
+                      aria-label={tl('{0} out of 5 stars from {1} reviews', { 0: Number(p.rating).toFixed(1), 1: p.total_reviews })}>
+                      <span
+                        className="material-symbols-outlined text-primary-container text-[12px]"
+                        style={{ fontVariationSettings: "'FILL' 1" }}
+                      >
+                        star
+                      </span>
+                      {Number(p.rating).toFixed(1)} ({p.total_reviews})
+                    </div>
+                  )}
 
                   {Array.isArray(getLocalized(p, 'telemetry')) && getLocalized(p, 'telemetry').length > 0 && (
                     <div className="absolute bottom-3 left-3 right-3">

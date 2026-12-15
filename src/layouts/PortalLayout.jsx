@@ -153,7 +153,7 @@ function Header({ base, unread, onRead }) {
                   <span className="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">manage_accounts</span>{tl('Profile & security')}
                 </button>
                 <button type="button" role="menuitem"
-                  onClick={async () => { setOpen(null); await logout(); navigate('/staff/login', { replace: true }); }}
+                  onClick={async () => { setOpen(null); await logout(); navigate('/login', { replace: true }); }}
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-error/10 text-error text-[12px] font-bold uppercase tracking-wider">
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>{tl('Sign out')}
                 </button>

@@ -1,7 +1,69 @@
 // src/components/profile/ProfileBanner.jsx
+import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import toast from 'react-hot-toast';
 import { formatRemaining } from '../../utils/membershipTime';
+import { authService } from '../../services/authService';
+import { useAuth } from '../../context/AuthContext';
+import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { tl } from '../../i18n';
+
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const PHOTO_MAX = 4 * 1024 * 1024;
+
+/** The member's photo with a button to change it; the file is checked here first, then by the server. */
+function AvatarPicker({ user, displayName, initials }) {
+  const { refreshUser } = useAuth();
+  const input = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!PHOTO_TYPES.includes(file.type)) return setError(tl('Use a JPEG, PNG or WebP image.'));
+    if (file.size > PHOTO_MAX) return setError(tl('Image must be under 4 MB.'));
+    setError('');
+    setBusy(true);
+    try {
+      await authService.uploadAvatar(file);
+      await refreshUser();
+      toast.success(tl('Profile photo updated'));
+    } catch (err) {
+      const msg = fieldErrors(err).avatar || errorMessage(err, tl('Couldn’t upload the photo. Try again.'));
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <div className="relative group">
+        {user?.avatar ? (
+          <img
+            src={user.avatar}
+            alt={displayName}
+            className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg object-cover bg-surface-container-high shadow-lg"
+          />
+        ) : (
+          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg bg-gradient-to-br from-primary-container to-secondary-container flex items-center justify-center text-on-primary-container font-bold text-[32px] shadow-[0_0_24px_rgba(229,25,55,0.4)]">
+            {initials}
+          </div>
+        )}
+        <button type="button" onClick={() => input.current?.click()} disabled={busy}
+          className="absolute inset-x-0 bottom-0 py-1 bg-black/60 text-white text-[10px] font-bold uppercase tracking-wider rounded-b-lg flex items-center justify-center gap-1 hover:bg-black/75 disabled:opacity-70">
+          <span className="material-symbols-outlined text-[14px]" aria-hidden="true">{busy ? 'sync' : 'photo_camera'}</span>
+          {busy ? tl('Uploading…') : user?.avatar ? tl('Change photo') : tl('Add photo')}
+        </button>
+        <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={pick} />
+      </div>
+      {error && <span className="text-[11px] text-error max-w-[180px]" role="alert">{error}</span>}
+    </div>
+  );
+}
 export default function ProfileBanner({
   displayName,
   initials,
@@ -34,19 +96,7 @@ export default function ProfileBanner({
       <div className="relative z-10 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-space-xl">
         {/* Identity */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-space-lg">
-          <div className="relative">
-            {user?.avatar ? (
-              <img
-                src={user.avatar}
-                alt={displayName}
-                className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg object-cover bg-surface-container-high shadow-lg"
-              />
-            ) : (
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-lg bg-gradient-to-br from-primary-container to-secondary-container flex items-center justify-center text-on-primary-container font-bold text-[32px] shadow-[0_0_24px_rgba(229,25,55,0.4)]">
-                {initials}
-              </div>
-            )}
-          </div>
+          <AvatarPicker user={user} displayName={displayName} initials={initials} />
 
           <div className="flex flex-col">
             <div className="flex items-center gap-space-sm flex-wrap">

@@ -144,6 +144,21 @@ export function NutritionClient() {
         <Tile label={tl('Average water (ml)')} value={t.avg_water_ml ?? '—'} icon="water_drop" />
       </div>
 
+      <Section title={tl('Meals, last 14 days')}>
+        {data.days.length === 0 ? <p className="text-[13px] text-on-surface-variant">{tl('Nothing logged yet. Meals and water the member logs in their portal show here, day by day.')}</p> : data.days.map((d, i) => (
+          <details key={d.date} open={i < 3} className="border-t border-[#1a1a1e] first:border-0 py-2">
+            <summary className="cursor-pointer flex flex-wrap gap-3 text-[13px]">
+              <span className="text-on-surface font-bold w-28">{day(d.date)}</span>
+              <span>{d.calories} kcal</span><span className="text-on-surface-variant">P {d.protein_g} · C {d.carbs_g} · F {d.fats_g}</span>
+              <span className="text-on-surface-variant">{d.water_ml} ml</span>
+            </summary>
+            <ul className="mt-2 flex flex-col gap-1 text-[12px] text-on-surface-variant">
+              {d.meals.map((meal) => <li key={meal.id}>{tl(meal.meal_label)} · {meal.description || '—'} · {meal.calories} kcal</li>)}
+            </ul>
+          </details>
+        ))}
+      </Section>
+
       <Section title={tl('Plans')}>
         {data.plans.length === 0 ? <p className="text-[13px] text-on-surface-variant">{tl('No plans.')}</p> : data.plans.map((p) => (
           <div key={p.id} className="flex flex-wrap items-center gap-3 px-3 py-2 rounded border border-[#1a1a1e] text-[13px]">
@@ -175,20 +190,6 @@ export function NutritionClient() {
         )}
       </Section>
 
-      <Section title={tl('Meals, last 14 days')}>
-        {data.days.length === 0 ? <p className="text-[13px] text-on-surface-variant">{tl('Nothing logged yet.')}</p> : data.days.map((d) => (
-          <details key={d.date} className="border-t border-[#1a1a1e] first:border-0 py-2">
-            <summary className="cursor-pointer flex flex-wrap gap-3 text-[13px]">
-              <span className="text-on-surface font-bold w-28">{day(d.date)}</span>
-              <span>{d.calories} kcal</span><span className="text-on-surface-variant">P {d.protein_g} · C {d.carbs_g} · F {d.fats_g}</span>
-              <span className="text-on-surface-variant">{d.water_ml} ml</span>
-            </summary>
-            <ul className="mt-2 flex flex-col gap-1 text-[12px] text-on-surface-variant">
-              {d.meals.map((meal) => <li key={meal.id}>{tl(meal.meal_label)} · {meal.description || '—'} · {meal.calories} kcal</li>)}
-            </ul>
-          </details>
-        ))}
-      </Section>
 
       {plan && <PlanEditor plan={plan} onClose={() => setPlan(null)} onSaved={() => { setPlan(null); refetch(); }} />}
       {scan && <ScanEditor memberId={m.id} onClose={() => setScan(false)} onSaved={() => { setScan(false); refetch(); }} />}

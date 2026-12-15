@@ -14,7 +14,7 @@ import LangToggle from '../i18n/LangToggle';
 const inputCls = (bad) => `w-full bg-surface-container-low text-on-surface py-3 px-4 rounded-lg border focus:outline-none focus:ring-1 ${
   bad ? 'border-error focus:border-error focus:ring-error' : 'border-surface-container-high focus:border-primary focus:ring-primary'}`;
 
-function Shell({ icon, title, intro, staff, children }) {
+function Shell({ icon, title, intro, children }) {
   return (
     <div className="min-h-screen w-full bg-background flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-md bg-surface-container-lowest border border-surface-container-high rounded-2xl p-6 sm:p-8 flex flex-col gap-5">
@@ -29,7 +29,7 @@ function Shell({ icon, title, intro, staff, children }) {
           <p className="text-on-surface-variant text-[14px] mt-1">{intro}</p>
         </div>
         {children}
-        <Link to={staff ? '/admin/login' : '/login'} className="text-[13px] text-primary font-bold w-fit inline-flex items-center gap-1">
+        <Link to={'/login'} className="text-[13px] text-primary font-bold w-fit inline-flex items-center gap-1">
           <span className="material-symbols-outlined text-[18px] rtl:rotate-180">arrow_back</span>{tl('Back to sign in')}
         </Link>
       </div>
@@ -127,7 +127,7 @@ export function ResetPassword({ staff = false }) {
     try {
       const res = await authService.resetPassword(uid, token, form.next, form.confirm);
       toast.success(tl(res.detail));
-      navigate(res.login_path || (staff ? '/admin/login' : '/login'), { replace: true });
+      navigate(res.login_path || ('/login'), { replace: true });
     } catch (err) {
       const f = fieldErrors(err);
       setErrors({ next: f.new_password, confirm: f.new_password_confirm, form: err?.response?.data?.detail ? tl(err.response.data.detail) : (!f.new_password && !f.new_password_confirm ? errorMessage(err) : '') });

@@ -133,7 +133,7 @@ export default function AdminHeader() {
     try {
       await logout();
     } finally {
-      navigate('/admin/login', { replace: true });
+      navigate('/login', { replace: true });
     }
   };
 

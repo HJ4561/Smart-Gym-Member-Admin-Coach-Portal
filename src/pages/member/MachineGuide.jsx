@@ -201,6 +201,7 @@ export default function MachineGuide() {
         >
           {selectedExercise ? (
             <>
+              <MachinePhoto exercise={selectedExercise} />
               <MachineVideos key={selectedExercise.id} exercise={selectedExercise} />
               <ExecutionPhases exercise={selectedExercise} />
             </>
@@ -247,6 +248,33 @@ export default function MachineGuide() {
             recommendedWeight={selectedExercise?.recommended_weight_kg}
           />
         </motion.div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   MACHINE PHOTO — uploaded by the gym in Admin → Machines & QR
+   ============================================================ */
+function MachinePhoto({ exercise }) {
+  const name = getLocalized(exercise, 'name');
+  return (
+    <div className="bg-surface-container rounded-xl overflow-hidden flex flex-col sm:flex-row">
+      {exercise.image_url ? (
+        <img src={exercise.image_url} alt={name} className="w-full sm:w-64 aspect-[4/3] object-cover bg-surface-container-high" loading="lazy" />
+      ) : (
+        <div className="w-full sm:w-64 aspect-[4/3] grid place-items-center bg-surface-container-high text-on-surface-variant">
+          <span className="material-symbols-outlined text-[48px]" aria-hidden="true">fitness_center</span>
+          <span className="sr-only">{tl("No photo yet")}</span>
+        </div>
+      )}
+      <div className="p-4 flex flex-col gap-1 min-w-0">
+        <span className="font-label-md text-[10px] text-on-surface-variant uppercase tracking-widest">{tl("Machine")}</span>
+        <span className="font-headline-md text-headline-md text-on-surface uppercase truncate">{name}</span>
+        {getLocalized(exercise, 'description') && (
+          <p className="text-[13px] text-on-surface-variant line-clamp-3">{getLocalized(exercise, 'description')}</p>
+        )}
+        {exercise.machine_id && <span className="text-[11px] text-on-surface-variant">{tl("Code: {0}", { 0: exercise.machine_id })}</span>}
       </div>
     </div>
   );

@@ -18,12 +18,12 @@ const ROLES = [['admin', tl("Admin")], ['manager', tl("Manager")], ['trainer', t
 const DEPARTMENTS = [['executive', tl("Executive")], ['operations', tl("Operations")], ['coaching', tl("Coaching")], ['clinical', tl("Clinical")], ['front_desk', tl("Front desk")], ['retail', tl("Shop")], ['facility', tl("Facility")]];
 // Where each role signs in, and what it may do there.
 const PORTAL = {
-  admin: ['/admin/login', tl("Signs in to this admin portal — full access.")],
-  manager: ['/admin/login', tl("Signs in to this admin portal — everything except admins and sign-in security.")],
-  trainer: ['/coach/login', tl("Signs in to the coach portal. Courses and videos need your approval.")],
-  nutritionist: ['/staff/login', tl("Signs in to the nutritionist portal. Profile changes need your approval.")],
-  receptionist: ['/staff/login', tl("Signs in to the front desk portal — only the modules you tick below.")],
-  shop_manager: ['/staff/login', tl("Signs in to the shop portal. Orders directly; products, prices and promo codes need your approval.")],
+  admin: ['/login', tl("Signs in to this admin portal — full access.")],
+  manager: ['/login', tl("Signs in to this admin portal — everything except admins and sign-in security.")],
+  trainer: ['/login', tl("Signs in to the coach portal. Courses and videos need your approval.")],
+  nutritionist: ['/login', tl("Signs in to the nutritionist portal. Profile changes need your approval.")],
+  receptionist: ['/login', tl("Signs in to the front desk portal — only the modules you tick below.")],
+  shop_manager: ['/login', tl("Signs in to the shop portal. Orders directly; products, prices and promo codes need your approval.")],
 };
 const STATUSES = [['active', tl("Active")], ['off_shift', tl("Off shift")], ['on_leave', tl("On leave")], ['suspended', tl("Suspended")]];
 const DEFAULT_DEPT = { admin: 'executive', manager: 'operations', trainer: 'coaching', nutritionist: 'clinical', receptionist: 'front_desk', shop_manager: 'retail' };

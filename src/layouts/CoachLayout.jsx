@@ -166,7 +166,7 @@ function CoachHeader({ unread, onRead }) {
                   </button>
                 ))}
                 <button type="button" role="menuitem"
-                  onClick={async () => { setOpen(null); await logout(); navigate('/coach/login', { replace: true }); }}
+                  onClick={async () => { setOpen(null); await logout(); navigate('/login', { replace: true }); }}
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-error/10 text-error text-[12px] font-bold uppercase tracking-wider">
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>{tl('Sign out')}
                 </button>

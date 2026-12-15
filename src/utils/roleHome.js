@@ -34,9 +34,6 @@ export function homeFor(user) {
 }
 
 /** The sign-in page that suits the account. */
-export function loginFor(user) {
-  if (isStaff(user)) return '/admin/login';
-  if (isCoach(user)) return '/coach/login';
-  if (HOME[user?.role]) return '/staff/login';
-  return '/login';
+export function loginFor() {
+  return '/login';          // one sign-in page for every role; it opens the right portal
 }

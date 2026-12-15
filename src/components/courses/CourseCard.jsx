@@ -82,7 +82,7 @@ export default function CourseCard({ course, index = 0, enrolled, onEnroll }) {
               star
             </motion.span>
             <span className="font-label-lg text-label-lg text-on-surface tabular-nums">
-              {course.rating || '—'}
+              {Number(course.rating) > 0 ? `${Number(course.rating).toFixed(1)}${course.total_reviews ? ` (${course.total_reviews})` : ''}` : tl('New')}
             </span>
           </motion.div>
         </div>

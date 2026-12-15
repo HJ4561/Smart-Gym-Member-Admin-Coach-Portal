@@ -320,6 +320,12 @@ export const adminService = {
     const { data } = await api.delete(`/admin/shop/products/${id}/`);
     return data || {};
   },
+  async uploadMachineImage(id, file) {
+    const form = new FormData();
+    form.append('image', file);
+    const { data } = await api.post(`/admin/machines/${id}/image/`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    return data;
+  },
   async uploadProductImage(id, file) {
     const form = new FormData();
     form.append('image', file);

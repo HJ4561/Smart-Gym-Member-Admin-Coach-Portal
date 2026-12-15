@@ -20,7 +20,7 @@ export default function TrainerBanner({ trainer }) {
   const metrics = [
     {
       label: tl('Athlete Rating'),
-      value: trainer.rating ?? '—',
+      value: Number(trainer.rating) > 0 ? Number(trainer.rating).toFixed(1) : tl('New'),
       unit: '/ 5.0',
       sub: trainer.total_reviews > 0
         ? tl('{0} Reviews', { 0: trainer.total_reviews })

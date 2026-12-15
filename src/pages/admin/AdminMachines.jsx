@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import BrandedQR from '../../components/BrandedQR';
 import { useApi } from '../../hooks/useApi';
 import { adminService } from '../../services/adminService';
-import { BiInput, Drawer, Empty, PageHeader } from '../../components/site/SiteUi';
+import { BiInput, Drawer, Empty, ImageUploader, PageHeader } from '../../components/site/SiteUi';
 import { btn, inputCls, labelCls } from '../../components/site/siteStyles';
 import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { machineQrLink } from '../../utils/machineQr';
@@ -185,6 +185,22 @@ function MachineEditor({ machine, options, onClose, onSaved }) {
     }
   };
 
+  // The photo saves straight away (it doesn't wait for Save); members see it in the Machine Guide.
+  const upload = async (file) => {
+    try {
+      const row = await adminService.uploadMachineImage(machine.id, file);
+      setF((p) => ({ ...p, image_url: row.image_url }));
+      setErrors((x) => ({ ...x, image_url: '' }));
+      onSaved(row, false);
+      toast.success(tl("Photo saved"));
+    } catch (err) {
+      const e = fieldErrors(err);
+      setErrors((x) => ({ ...x, image_url: e.image || errorMessage(err, tl("Could not upload the photo")) }));
+      toast.error(errorMessage(err, tl("Could not upload the photo")));
+      throw err;
+    }
+  };
+
   const remove = async () => {
     if (!window.confirm(tl("Delete {0}? Its printed QR label will stop working.", { 0: machine.name }))) return;
     setBusy(true);
@@ -235,8 +251,13 @@ function MachineEditor({ machine, options, onClose, onSaved }) {
         <Field label={tl("Target intensity")} error={errors.target_intensity}><input className={inputCls} value={f.target_intensity} onChange={set('target_intensity')} placeholder={tl("RPE 8")} /></Field>
         <Field label={tl("Tempo")} error={errors.cadence}><input className={inputCls} value={f.cadence} onChange={set('cadence')} placeholder="3-0-1-0" /></Field>
         <Field label={tl("Walkthrough video link (free)")} error={errors.video_url}><input className={inputCls} value={f.video_url} onChange={set('video_url')} placeholder="https://…" /></Field>
-        <Field label={tl("Image link")} error={errors.image_url}><input className={inputCls} value={f.image_url} onChange={set('image_url')} placeholder="https://…" /></Field>
       </div>
+      {isNew ? <p className="text-[12px] text-on-surface-variant">{tl("You can add a photo after the first save.")}</p> : (
+        <div className="flex flex-col gap-1 max-w-[260px]">
+          <ImageUploader label={tl("Machine photo")} aspect="aspect-[4/3]" url={f.image_url} customized={!!f.image_url} onUpload={upload} />
+          {errors.image_url && <span className="text-[11px] text-error">{errors.image_url}</span>}
+        </div>
+      )}
       <div className="flex flex-col gap-2 text-[13px] text-on-surface">
         <label className="flex items-start gap-2"><input type="checkbox" className="mt-1" checked={!!f.is_compound} onChange={set('is_compound')} />{tl("Compound movement")}</label>
         <label className="flex items-start gap-2"><input type="checkbox" className="mt-1" checked={!!f.is_active} onChange={set('is_active')} />

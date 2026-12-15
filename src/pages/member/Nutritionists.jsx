@@ -7,6 +7,7 @@ import { useApi } from '../../hooks/useApi';
 import { useDebounced } from '../../hooks/useListState';
 import { nutritionService } from '../../services/nutritionService';
 import { formatSAR } from '../../utils/money';
+import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { getLocalized, tl } from '../../i18n';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -71,14 +72,7 @@ export default function Nutritionists() {
 
   // ---- Local state ----
   const [showMealModal, setShowMealModal] = useState(false);
-  const [mealForm, setMealForm] = useState({
-    meal_type: 'breakfast',
-    description: '',
-    calories: 0,
-    protein_g: 0,
-    carbs_g: 0,
-    fats_g: 0,
-  });
+  const [mealForm, setMealForm] = useState(EMPTY_MEAL);
 
   // ---- Derived ----
   const needle = q.trim().toLowerCase();
@@ -125,27 +119,13 @@ export default function Nutritionists() {
   const isFeaturedAssigned = !!featured && myNutritionistIds.has(Number(featured.id));
 
   // ---- Handlers ----
+  // Checked in the form first (MealModal), then by the server; a server error comes back per field.
   const handleLogMeal = async () => {
-    if (!mealForm.description.trim()) {
-      toast.error(tl("Please add a description"));
-      return;
-    }
-    try {
-      await nutritionService.logMeal(mealForm);
-      toast.success(tl("Meal logged!"));
-      setShowMealModal(false);
-      setMealForm({
-        meal_type: 'breakfast',
-        description: '',
-        calories: 0,
-        protein_g: 0,
-        carbs_g: 0,
-        fats_g: 0,
-      });
-      refetchSummary();
-    } catch (e) {
-      toast.error(e?.response?.data?.detail || 'Failed to log meal');
-    }
+    await nutritionService.logMeal({ ...mealForm, description: mealForm.description.trim() });
+    toast.success(tl("Meal logged!"));
+    setShowMealModal(false);
+    setMealForm(EMPTY_MEAL);
+    refetchSummary();
   };
 
   const handleAddWater = async (amount) => {
@@ -802,13 +782,53 @@ function MacroSyncPanel({
 // ============================================================
 // MEAL MODAL
 // ============================================================
+const EMPTY_MEAL = { meal_type: 'breakfast', description: '', calories: '', protein_g: '', carbs_g: '', fats_g: '' };
+
+// The same limits the server uses (apps/nutrition/serializers.py → MealLogSerializer.LIMITS).
+const MEAL_LIMITS = {
+  calories: [1, 5000, true, tl('Calories: enter a whole number from 1 to 5000.')],
+  protein_g: [0, 500, false, tl('Protein: enter 0–500 g.')],
+  carbs_g: [0, 1000, false, tl('Carbs: enter 0–1000 g.')],
+  fats_g: [0, 500, false, tl('Fat: enter 0–500 g.')],
+};
+
+function checkMeal(form) {
+  const errors = {};
+  const text = form.description.trim();
+  if (text.length < 2) errors.description = tl('Say what you ate (at least 2 characters).');
+  else if (text.length > 200) errors.description = tl('Keep it under 200 characters.');
+  for (const [field, [lo, hi, whole, message]] of Object.entries(MEAL_LIMITS)) {
+    const raw = String(form[field] ?? '').trim();
+    if (raw === '') {
+      if (field === 'calories') errors.calories = tl('Enter the calories of this meal.');
+      continue;
+    }
+    const value = Number(raw);
+    if (!Number.isFinite(value) || value < lo || value > hi || (whole && !Number.isInteger(value))) errors[field] = message;
+    else if (!whole && Math.round(value * 10) / 10 !== value) errors[field] = tl('Use at most one decimal (e.g. 22.5).');
+  }
+  return errors;
+}
+
 function MealModal({ form, setForm, onSubmit, onClose }) {
   const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
+  const change = (field) => (v) => {
+    setForm({ ...form, [field]: v });
+    if (errors[field]) setErrors((e) => ({ ...e, [field]: '' }));
+  };
 
   const handleSubmit = async () => {
+    const found = checkMeal(form);
+    setErrors(found);
+    if (Object.keys(found).length) return;
     setSubmitting(true);
     try {
       await onSubmit();
+    } catch (err) {
+      const server = fieldErrors(err);
+      setErrors(server);
+      if (!Object.keys(server).length) toast.error(errorMessage(err, tl('Couldn’t log the meal. Try again.')));
     } finally {
       setSubmitting(false);
     }
@@ -850,9 +870,7 @@ function MealModal({ form, setForm, onSubmit, onClose }) {
             </label>
             <select
               value={form.meal_type}
-              onChange={(e) =>
-                setForm({ ...form, meal_type: e.target.value })
-              }
+              onChange={(e) => change('meal_type')(e.target.value)}
               className="w-full bg-surface-container-low text-on-surface rounded-lg p-3 border border-surface-container-high focus:outline-none focus:border-primary"
             >
               <option value="breakfast">{tl("Breakfast")}</option>
@@ -871,36 +889,27 @@ function MealModal({ form, setForm, onSubmit, onClose }) {
             <input
               type="text"
               value={form.description}
-              onChange={(e) =>
-                setForm({ ...form, description: e.target.value })
-              }
+              maxLength={200}
+              onChange={(e) => change('description')(e.target.value)}
               placeholder={tl("e.g. Chicken + rice + broccoli")}
-              className="w-full bg-surface-container-low text-on-surface rounded-lg p-3 border border-surface-container-high focus:outline-none focus:border-primary"
+              aria-invalid={!!errors.description}
+              className={`w-full bg-surface-container-low text-on-surface rounded-lg p-3 border focus:outline-none focus:border-primary ${errors.description ? 'border-error' : 'border-surface-container-high'}`}
             />
+            {errors.description && <p className="text-[11px] text-error mt-1" role="alert">{errors.description}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <NumberField
-              label={tl("Calories")}
-              value={form.calories}
-              onChange={(v) => setForm({ ...form, calories: v })}
-            />
-            <NumberField
-              label={tl("Protein (g)")}
-              value={form.protein_g}
-              onChange={(v) => setForm({ ...form, protein_g: v })}
-            />
-            <NumberField
-              label={tl("Carbs (g)")}
-              value={form.carbs_g}
-              onChange={(v) => setForm({ ...form, carbs_g: v })}
-            />
-            <NumberField
-              label={tl("Fats (g)")}
-              value={form.fats_g}
-              onChange={(v) => setForm({ ...form, fats_g: v })}
-            />
+            <NumberField label={tl("Calories (kcal) *")} value={form.calories} error={errors.calories}
+              placeholder="650" step="1" onChange={change('calories')} />
+            <NumberField label={tl("Protein (g)")} value={form.protein_g} error={errors.protein_g}
+              placeholder="0" step="0.1" onChange={change('protein_g')} />
+            <NumberField label={tl("Carbs (g)")} value={form.carbs_g} error={errors.carbs_g}
+              placeholder="0" step="0.1" onChange={change('carbs_g')} />
+            <NumberField label={tl("Fats (g)")} value={form.fats_g} error={errors.fats_g}
+              placeholder="0" step="0.1" onChange={change('fats_g')} />
           </div>
+          {errors.meal_type && <p className="text-[11px] text-error" role="alert">{errors.meal_type}</p>}
+          <p className="text-[11px] text-on-surface-variant">{tl("Calories are required; leave a macro empty if you don’t know it.")}</p>
 
           <motion.button
             whileHover={{ y: -2 }}
@@ -922,7 +931,7 @@ function MealModal({ form, setForm, onSubmit, onClose }) {
   );
 }
 
-function NumberField({ label, value, onChange }) {
+function NumberField({ label, value, onChange, error, placeholder, step }) {
   return (
     <div>
       <label className="font-label-md text-[10px] uppercase text-on-surface-variant block mb-1">
@@ -930,11 +939,16 @@ function NumberField({ label, value, onChange }) {
       </label>
       <input
         type="number"
+        inputMode="decimal"
         value={value}
         min="0"
-        onChange={(e) => onChange(Number(e.target.value) || 0)}
-        className="w-full bg-surface-container-low text-on-surface rounded-lg p-3 border border-surface-container-high focus:outline-none focus:border-primary"
+        step={step}
+        placeholder={placeholder}
+        aria-invalid={!!error}
+        onChange={(e) => onChange(e.target.value)}
+        className={`w-full bg-surface-container-low text-on-surface rounded-lg p-3 border focus:outline-none focus:border-primary ${error ? 'border-error' : 'border-surface-container-high'}`}
       />
+      {error && <p className="text-[11px] text-error mt-1" role="alert">{error}</p>}
     </div>
   );
 }
