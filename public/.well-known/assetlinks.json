@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.smartgym.male",
+      "sha256_cert_fingerprints": [
+        "36:6C:46:11:C2:09:58:D2:2C:41:7E:1D:4B:4D:42:6D:9D:1F:3D:AF:A5:85:1C:16:C8:FC:3A:73:F8:7F:F4:A7"
+      ]
+    }
+  }
+]
