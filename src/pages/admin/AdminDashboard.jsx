@@ -12,6 +12,7 @@ import AuditFeed from '../../components/admin/AuditFeed';
 import FacilityNodeCard from '../../components/admin/FacilityNodeCard';
 import { PageHeader } from '../../components/site/SiteUi';
 import { tl } from '../../i18n';
+import ClockCard from '../../components/ClockCard';
 
 export default function AdminDashboard() {
   const [range, setRange] = useState('30d');
@@ -77,6 +78,7 @@ export default function AdminDashboard() {
           {tl('View insights →')}
         </Link>
       </PageHeader>
+      <ClockCard />
 
       <ControlBar
         range={range}

@@ -9,6 +9,7 @@ import { btn, inputCls } from '../../components/site/siteStyles';
 import { card, Page, Section, Skeleton, Tile } from '../coach/ui';
 import { DESK_PAGES } from './deskPages';
 import { tl } from '../../i18n';
+import ClockCard from '../../components/ClockCard';
 
 export default function DeskHome() {
   const { user } = useAuth();
@@ -32,6 +33,7 @@ export default function DeskHome() {
     return (
       <Page>
         <PageHeader title={tl('Front Desk')} />
+        <ClockCard />
         <Section>
           <p className="text-on-surface-variant text-[14px]">
             {tl('You don’t have any front-desk modules yet. Ask an admin to give you access in Team → your name.')}
@@ -44,6 +46,7 @@ export default function DeskHome() {
   return (
     <Page>
       <PageHeader title={tl('Today at the desk')} subtitle={tl('Scan passes, check first-time visitors, approve signups and add walk-ins.')} />
+      <ClockCard />
       {mine.has('gate') && (
         <form className={`${card} p-4 flex flex-col sm:flex-row gap-2`}
           onSubmit={(e) => { e.preventDefault(); if (iqama.trim()) navigate(`/desk/gate?iqama=${encodeURIComponent(iqama.trim())}`); }}>

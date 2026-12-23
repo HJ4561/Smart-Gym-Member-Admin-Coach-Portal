@@ -12,6 +12,8 @@ export const COACH_ROLES = ['trainer'];                // coach portal
 export const TEAM_ROLES = ['receptionist', 'shop_manager', 'nutritionist'];   // their own portals
 
 export const isStaff = (user) => STAFF_ROLES.includes(user?.role);
+/** The owner: both gyms' numbers on the owner dashboard (read-only). */
+export const isOwner = (user) => user?.role === 'owner';
 export const isCoach = (user) => COACH_ROLES.includes(user?.role);
 export const isDesk = (user) => user?.role === 'receptionist';
 export const isShop = (user) => user?.role === 'shop_manager';
@@ -27,6 +29,7 @@ const HOME = { receptionist: '/desk', shop_manager: '/shop', nutritionist: '/nut
 /** /admin, /coach, /desk, /shop, /nutrition or /dashboard — or the forced password change first. */
 export function homeFor(user) {
   if (user?.must_change_password) return '/dashboard/change-password';
+  if (isOwner(user)) return '/owner';
   if (isStaff(user)) return '/admin';
   if (isCoach(user)) return '/coach';
   if (HOME[user?.role]) return HOME[user.role];

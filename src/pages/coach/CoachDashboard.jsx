@@ -8,6 +8,7 @@ import { formatSAR } from '../../utils/money';
 import { tl, locale } from '../../i18n';
 import { Chip, Page, Section, Skeleton, Tile, LIVE_MS } from './ui';
 import { SESSION_LABEL, SESSION_TONE } from './sessionStatus';
+import ClockCard from '../../components/ClockCard';
 
 export default function CoachDashboard() {
   const { data, loading } = useApi(() => coachService.dashboard(), [], { poll: LIVE_MS });
@@ -24,6 +25,7 @@ export default function CoachDashboard() {
           {tl('+ New course')}
         </Link>
       </PageHeader>
+      <ClockCard />
 
       {!p.photo_url || !p.bio ? (
         <Link to="/coach/profile" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-[13px] text-amber-200 flex items-center gap-3">

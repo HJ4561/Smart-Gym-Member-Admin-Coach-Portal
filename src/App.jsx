@@ -72,7 +72,7 @@ import CoachStudent from './pages/coach/CoachStudent';
 import CoachClasses from './pages/coach/CoachClasses';
 import CoachVideos from './pages/coach/CoachVideos';
 import { CoachEarnings, CoachNotifications, CoachProfile, CoachReviews } from './pages/coach/CoachMore';
-import { homeFor, isCoach, isDesk, isNutritionist, isShop, isStaff, isTeam } from './utils/roleHome';
+import { homeFor, isCoach, isDesk, isNutritionist, isShop, isStaff, isTeam, isOwner } from './utils/roleHome';
 
 // Team portals (front desk; shop and nutrition follow the same pattern)
 import DeskLayout from './layouts/DeskLayout';
@@ -87,6 +87,7 @@ import { NutritionClient, NutritionClients, NutritionHome, NutritionProfile } fr
 import Login from './pages/Login';
 import NotFound from './pages/NotFound';
 import { tl } from './i18n';
+import { OwnerOverview, OwnerMembers, OwnerRevenue, OwnerStaff } from './pages/owner/OwnerPages';
 
 
 /* ============================================
@@ -217,6 +218,15 @@ const SHOP_NAV = [
   { path: '/shop/promos', label: tl('Promo codes'), icon: 'sell' },
   { path: '/shop/notifications', label: tl('Notifications'), icon: 'notifications' },
   { path: '/shop/account', label: tl('Profile & security'), icon: 'manage_accounts' },
+];
+
+const OWNER_NAV = [
+  { path: '/owner', label: tl('Overview'), icon: 'insights', end: true },
+  { path: '/owner/members', label: tl('Members & visits'), icon: 'groups' },
+  { path: '/owner/revenue', label: tl('Revenue'), icon: 'payments' },
+  { path: '/owner/staff', label: tl('Staff'), icon: 'badge' },
+  { path: '/owner/notifications', label: tl('Notifications'), icon: 'notifications' },
+  { path: '/owner/account', label: tl('Profile & security'), icon: 'manage_accounts' },
 ];
 
 const NUTRITION_NAV = [
@@ -363,6 +373,17 @@ function App() {
         <Route path="notifications" element={<TeamNotifications base="/shop" />} />
         <Route path="account" element={<TeamAccount />} />
         <Route path="*" element={<Navigate to="/shop" replace />} />
+      </Route>
+
+      {/* ============ OWNER — both gyms' numbers, read-only ============ */}
+      <Route path="/owner/*" element={<TeamProtectedRoute allowed={isOwner}><PortalLayout base="/owner" title={tl('Owner dashboard')} icon="insights" nav={OWNER_NAV} /></TeamProtectedRoute>}>
+        <Route index element={<OwnerOverview />} />
+        <Route path="members" element={<OwnerMembers />} />
+        <Route path="revenue" element={<OwnerRevenue />} />
+        <Route path="staff" element={<OwnerStaff />} />
+        <Route path="notifications" element={<TeamNotifications base="/owner" />} />
+        <Route path="account" element={<TeamAccount />} />
+        <Route path="*" element={<Navigate to="/owner" replace />} />
       </Route>
 
       {/* ============ NUTRITION — nutritionists ============ */}

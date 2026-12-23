@@ -14,6 +14,7 @@ import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { formatSAR } from '../../utils/money';
 import { isAr, locale, tl } from '../../i18n';
 import { card, Page, Section, Skeleton, Tile } from '../coach/ui';
+import ClockCard from '../../components/ClockCard';
 
 const GOALS = [['hypertrophy', tl('Muscle gain')], ['fat_loss', tl('Fat loss')], ['recomp', tl('Body recomposition')],
   ['maintenance', tl('Maintenance')], ['endurance', tl('Endurance')]];
@@ -51,6 +52,7 @@ export function NutritionHome() {
   return (
     <Page>
       <PageHeader title={tl('Today')} subtitle={tl('New plans to set up, your clients and their progress. Plans you set go straight to the member.')} />
+      <ClockCard />
       {loading && !data ? <Skeleton rows={2} /> : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Tile label={tl('Active clients')} value={s.active_clients} icon="groups" />

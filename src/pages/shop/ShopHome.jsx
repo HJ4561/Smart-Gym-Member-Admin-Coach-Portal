@@ -6,6 +6,7 @@ import { PageHeader } from '../../components/site/SiteUi';
 import { formatSAR } from '../../utils/money';
 import { card, Page, Skeleton, Tile } from '../coach/ui';
 import { tl } from '../../i18n';
+import ClockCard from '../../components/ClockCard';
 
 export default function ShopHome() {
   const { data, loading } = useApi(() => adminService.shopStats(), [], { poll: 30_000 });
@@ -22,6 +23,7 @@ export default function ShopHome() {
     <Page>
       <PageHeader title={tl('Shop')}
         subtitle={tl('Prepare and hand over orders, keep stock right, and add products. New products and price changes go live once an admin approves them.')} />
+      <ClockCard />
       {loading && !data ? <Skeleton rows={2} /> : (
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
           {tiles.map(([label, value, icon, tone, to]) => (

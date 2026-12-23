@@ -13,6 +13,7 @@ import { btn, inputCls, labelCls } from '../../components/site/siteStyles';
 import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { isAr, tl, locale } from '../../i18n';
 import SaudiPhoneInput from '../../components/SaudiPhoneInput';
+import ClockLocation from '../../components/admin/ClockLocation';
 
 const ROLES = [['admin', tl("Admin")], ['manager', tl("Manager")], ['trainer', tl("Trainer")], ['nutritionist', tl("Nutritionist")], ['receptionist', tl("Receptionist")], ['shop_manager', tl("Shop manager")]];
 const DEPARTMENTS = [['executive', tl("Executive")], ['operations', tl("Operations")], ['coaching', tl("Coaching")], ['clinical', tl("Clinical")], ['front_desk', tl("Front desk")], ['retail', tl("Shop")], ['facility', tl("Facility")]];
@@ -69,6 +70,7 @@ export default function AdminStaff() {
       <PageHeader title={tl("Staff")} subtitle={tl("Your team, their shifts, and who can sign in to this admin portal.")}>
         <button type="button" className={btn.primary} onClick={() => setEditing(NEW)}>{tl("+ Add staff")}</button>
       </PageHeader>
+      <ClockLocation />
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {tiles.map(([label, value]) => (
