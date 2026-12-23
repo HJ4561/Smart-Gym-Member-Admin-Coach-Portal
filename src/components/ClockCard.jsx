@@ -30,7 +30,7 @@ export default function ClockCard() {
     } finally { setBusy(false); }
   };
 
-  if (!s) return err ? <p className="text-error text-[13px]">{err}</p> : null;
+  if (!s) return null;   // not loaded (or the server can't say yet): stay out of the way
   return (
     <section className={`${card} p-4 flex flex-col sm:flex-row sm:items-center gap-3 ${s.on_shift ? 'border-emerald-500/40' : ''}`} aria-label={tl('Clock in / clock out')}>
       <span className={`material-symbols-outlined text-[28px] ${s.on_shift ? 'text-emerald-400' : 'text-primary'}`} aria-hidden="true">{s.on_shift ? 'timer' : 'schedule'}</span>
