@@ -12,6 +12,7 @@ import SyllabusSidebar from '../../components/player/SyllabusSidebar';
 import SessionSummaryDock from '../../components/player/SessionSummaryDock';
 import { errorMessage } from '../../utils/apiError';
 import { getLocalized, tl } from '../../i18n';
+import { confirmAction } from '../../components/confirm';
 
 export default function Player() {
   const navigate = useNavigate();
@@ -106,7 +107,7 @@ export default function Player() {
 
   const undoDone = async (m) => {
     if (!enrollment || !m) return;
-    if (!window.confirm(tl("Mark “{0}” as not done?", { 0: m.title }))) return;
+    if (!await confirmAction(tl("Mark “{0}” as not done?", { 0: m.title }))) return;
     setBusy(true);
     try {
       await catalogService.uncompleteModule(enrollment.id, m.id);

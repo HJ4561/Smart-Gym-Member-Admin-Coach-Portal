@@ -14,6 +14,7 @@ import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { isAr, tl, locale } from '../../i18n';
 import SaudiPhoneInput from '../../components/SaudiPhoneInput';
 import ClockLocation from '../../components/admin/ClockLocation';
+import { confirmAction } from '../../components/confirm';
 
 const ROLES = [['admin', tl("Admin")], ['manager', tl("Manager")], ['trainer', tl("Trainer")], ['nutritionist', tl("Nutritionist")], ['receptionist', tl("Receptionist")], ['shop_manager', tl("Shop manager")]];
 const DEPARTMENTS = [['executive', tl("Executive")], ['operations', tl("Operations")], ['coaching', tl("Coaching")], ['clinical', tl("Clinical")], ['front_desk', tl("Front desk")], ['retail', tl("Shop")], ['facility', tl("Facility")]];
@@ -51,7 +52,7 @@ export default function AdminStaff() {
   const saved = () => { refetch(); refetchStats(); };
   const canRemove = (s) => s.id !== user?.id && (isAdmin || !['admin', 'manager'].includes(s.role));
   const remove = async (s) => {
-    if (!window.confirm(tl("Remove {0} from the team? If they’re also a gym member, their member account stays.", { 0: s.user_name }))) return;
+    if (!await confirmAction(tl("Remove {0} from the team? If they’re also a gym member, their member account stays.", { 0: s.user_name }))) return;
     try {
       toast.success((await adminService.deleteStaff(s.id)).detail);
       saved();
@@ -230,7 +231,7 @@ function StaffEditor({ person, me, isAdmin, onClose, onSaved }) {
   };
 
   const remove = async () => {
-    if (!window.confirm(tl("Remove {0} from the team? If they’re also a gym member, their member account stays.", { 0: person.user_name }))) return;
+    if (!await confirmAction(tl("Remove {0} from the team? If they’re also a gym member, their member account stays.", { 0: person.user_name }))) return;
     setBusy(true);
     try {
       toast.success((await adminService.deleteStaff(person.id)).detail);
@@ -244,7 +245,7 @@ function StaffEditor({ person, me, isAdmin, onClose, onSaved }) {
   };
 
   const reset2fa = async () => {
-    if (!window.confirm(tl("Turn off 2-step verification for {0}? Use this when they lost their phone. They set it up again at their next sign-in.", { 0: person.user_name }))) return;
+    if (!await confirmAction(tl("Turn off 2-step verification for {0}? Use this when they lost their phone. They set it up again at their next sign-in.", { 0: person.user_name }))) return;
     setBusy(true);
     try {
       toast.success((await adminService.resetStaff2fa(person.id)).detail, { duration: 7000 });

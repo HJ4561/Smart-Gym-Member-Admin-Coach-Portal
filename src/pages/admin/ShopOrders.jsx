@@ -14,6 +14,7 @@ import { HIGHLIGHT_ROW, useHighlight } from '../../hooks/useHighlight';
 import HighlightBar from '../../components/admin/HighlightBar';
 import { useAuth } from '../../context/AuthContext';
 import { canEdit } from '../../utils/roleHome';
+import { confirmAction, promptAction } from '../../components/confirm';
 
 const TABS = [
   { id: '', label: tl("All") },
@@ -92,7 +93,7 @@ export default function ShopOrders() {
   };
 
   const move = async (row, status) => {
-    if (status === 'cancelled' && !window.confirm(tl("Cancel {0}? Stock is put back.", { 0: row.order_number }))) return;
+    if (status === 'cancelled' && !await confirmAction(tl("Cancel {0}? Stock is put back.", { 0: row.order_number }))) return;
     setBusy(true);
     try {
       await api.setOrderStatus(row.order_number, status);
@@ -103,11 +104,11 @@ export default function ShopOrders() {
   };
 
   const refund = async (row) => {
-    const reason = window.prompt(
-      `Refund ${sar(row.total)} for ${row.order_number}?\n` +
-      (row.paid_with === 'locker_credit' ? 'It goes back to the member’s locker credit.' : 'It is refunded to the card through Moyasar.') +
-      '\n\nReason (optional):', '',
-    );
+    const reason = await promptAction({
+      title: tl('Refund order'), danger: true, confirmText: tl('Refund'), placeholder: tl('Reason (optional)'),
+      message: `${tl('Refund {0} for {1}?', { 0: sar(row.total), 1: row.order_number })}\n`
+        + (row.paid_with === 'locker_credit' ? tl('It goes back to the member’s locker credit.') : tl('It is refunded to the card through Moyasar.')),
+    });
     if (reason === null) return;
     setBusy(true);
     try {
@@ -119,7 +120,8 @@ export default function ShopOrders() {
   };
 
   const refundIntent = async (i) => {
-    const reason = window.prompt(tl("Refund {0} to {1}?\n{2}\n\nReason (optional):", { 0: sar(i.amount), 1: i.member.name, 2: i.description }), '');
+    const reason = await promptAction({ title: tl('Refund payment'), danger: true, confirmText: tl('Refund'), placeholder: tl('Reason (optional)'),
+      message: tl('Refund {0} to {1}?', { 0: sar(i.amount), 1: i.member.name }) + `\n${i.description}` });
     if (reason === null) return;
     setBusy(true);
     try {

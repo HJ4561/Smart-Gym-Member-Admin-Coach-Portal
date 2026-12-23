@@ -14,6 +14,7 @@ import { tl } from '../../i18n';
 import { card, Chip, Page, Skeleton, Tabs, LIVE_MS } from './ui';
 import { SESSION_LABEL, SESSION_TONE } from './sessionStatus';
 import SessionChange from '../../components/sessions/SessionChange';
+import { confirmAction } from '../../components/confirm';
 
 export default function CoachSessions() {
   const [scope, setScope] = useState('upcoming');
@@ -33,7 +34,7 @@ export default function CoachSessions() {
     const msg = status === 'cancelled'
       ? tl('Cancel {0}’s session? {1} goes back to their locker credit and they’re told.', { 0: s.member.name, 1: formatSAR(s.amount_charged) })
       : status === 'no_show' ? tl('Mark {0} as a no-show?', { 0: s.member.name }) : tl('Mark this session as completed?');
-    if (!window.confirm(msg)) return;
+    if (!await confirmAction(msg)) return;
     try {
       await coachService.setSessionStatus(s.id, status);
       toast.success(tl('Updated'));

@@ -9,6 +9,7 @@ import { NOTIFICATIONS_CHANGED, notificationsService } from '../../services/noti
 import { tl } from '../../i18n';
 import LangToggle from '../../i18n/LangToggle';
 import { MenuButton } from '../../layouts/MobileNav';
+import { confirmAction } from '../confirm';
 
 const POLL_MS = 10_000;   // new notifications show within seconds; changes made here show at once
 const SEARCH_GROUPS = [
@@ -129,7 +130,8 @@ export default function AdminHeader() {
   const bellCount = alerts.total + news.length;
 
   const handleLogout = async () => {
-    close();
+    close();                       // the menu closes first, then we ask
+    if (!(await confirmAction({ title: tl('Sign out'), message: tl('Do you want to sign out?'), confirmText: tl('Sign out') }))) return;
     try {
       await logout();
     } finally {

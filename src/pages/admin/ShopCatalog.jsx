@@ -18,6 +18,7 @@ import HighlightBar from '../../components/admin/HighlightBar';
 import { useAuth } from '../../context/AuthContext';
 import { canEdit } from '../../utils/roleHome';
 import { useDebounced } from '../../hooks/useListState';
+import { confirmAction } from '../../components/confirm';
 
 const FILTERS = [['', tl("All")], ['active', tl("On sale")], ['low', tl("Low stock")], ['out', tl("Out of stock")], ['hidden', tl("Hidden")],
   ['waiting', tl("Waiting for approval")]];
@@ -248,7 +249,7 @@ function ProductEditor({ product, categories, onClose, onSaved }) {
   };
 
   const remove = async () => {
-    if (!window.confirm(tl("Delete {0}?", { 0: f.name }))) return;
+    if (!await confirmAction(tl("Delete {0}?", { 0: f.name }))) return;
     try {
       toast.success(said(await adminService.deleteProduct(f.id), tl("Product deleted")));
       onSaved();
@@ -373,7 +374,7 @@ function Categories({ categories, onChanged }) {
     setEditing(null);
   };
   const remove = async (c) => {
-    if (!window.confirm(tl("Delete {0}?", { 0: c.name }))) return;
+    if (!await confirmAction(tl("Delete {0}?", { 0: c.name }))) return;
     try {
       toast.success(said(await adminService.deleteCategory(c.id), tl("Category deleted")));
       onChanged();
@@ -499,7 +500,7 @@ function PromoEditor({ promo, onClose, onSaved }) {
     }
   };
   const remove = async () => {
-    if (!window.confirm(tl("Delete {0}?", { 0: f.code }))) return;
+    if (!await confirmAction(tl("Delete {0}?", { 0: f.code }))) return;
     try {
       toast.success(said(await adminService.deletePromo(f.id), tl("Deleted")));
       onSaved();

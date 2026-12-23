@@ -11,6 +11,7 @@ import MilestoneTiers from '../../components/attendance/MilestoneTiers';
 import CheckInLedger from '../../components/attendance/CheckInLedger';
 import ArenaSnapshots from '../../components/attendance/ArenaSnapshots';
 import { tl } from '../../i18n';
+import { confirmAction } from '../../components/confirm';
 
 
 export default function Attendance() {
@@ -36,6 +37,7 @@ export default function Attendance() {
 
   const handleCheckOut = async () => {
     if (!open) return;
+    if (!(await confirmAction({ title: tl('Check out'), confirmText: tl('Check out'), message: tl('Check out of the gym now?') }))) return;
     try {
       setCheckingOut(true);
       const res = await attendanceService.checkOut(open.id);

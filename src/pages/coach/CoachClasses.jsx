@@ -13,6 +13,7 @@ import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { formatSAR } from '../../utils/money';
 import { tl, locale } from '../../i18n';
 import { card, Chip, Page, Skeleton, Tabs, LIVE_MS } from './ui';
+import { confirmAction } from '../../components/confirm';
 
 const DAYS = [tl('Monday'), tl('Tuesday'), tl('Wednesday'), tl('Thursday'), tl('Friday'), tl('Saturday'), tl('Sunday')];
 const day = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
@@ -47,7 +48,7 @@ export default function CoachClasses() {
   const list = Array.isArray(data) ? data : [];
 
   const remove = async (cls, p) => {
-    if (!window.confirm(tl('Delete “{0}”? Members won’t see it any more.', { 0: p.title }))) return;
+    if (!await confirmAction(tl('Delete “{0}”? Members won’t see it any more.', { 0: p.title }))) return;
     try { await coachService.deleteClassPost(cls.id, p.id); toast.success(tl('Deleted')); refetch(); }
     catch (err) { toast.error(errorMessage(err)); }
   };

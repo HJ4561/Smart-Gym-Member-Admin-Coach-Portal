@@ -17,6 +17,7 @@ import HighlightBar from '../../components/admin/HighlightBar';
 import { LOCKER_CREDIT_ENABLED } from '../../config/features';
 import { useAuth } from '../../context/AuthContext';
 import { canEdit } from '../../utils/roleHome';
+import { confirmAction, promptAction } from '../../components/confirm';
 
 const FILTERS = [
   ['', tl("All"), 'total'], ['active', tl("Active"), 'active'], ['expiring', tl("Expiring (14 days)"), 'expiring'],
@@ -76,9 +77,9 @@ export default function AdminMembers() {
   };
 
   const removeMember = async () => {
-    const typed = window.prompt(tl('Delete {0} for good? Their account, profile, photo, Iqama, visits, workouts and meals are erased. Payments and invoices are kept for tax records, without their details. This can’t be undone.\n\nType DELETE to confirm.', { 0: file.full_name }));
+    const typed = await promptAction({ title: tl('Delete member'), danger: true, confirmText: tl('Delete for good'), mustType: 'DELETE',
+      message: tl('Delete {0} for good? Their account, profile, photo, Iqama, visits, workouts and meals are erased. Payments and invoices are kept for tax records, without their details. This can’t be undone.\n\nType DELETE to confirm.', { 0: file.full_name }) });
     if (typed === null) return;
-    if (typed.trim().toUpperCase() !== 'DELETE') { toast.error(tl('Type DELETE to confirm.')); return; }
     setBusy(true);
     try {
       const res = await api.deleteMember(file.id);
@@ -198,17 +199,17 @@ export default function AdminMembers() {
               : <button type="button" className={btn.ghost} onClick={() => setDialog({ kind: 'freeze', id: file.id })}>{tl("Freeze")}</button>)}
             <button type="button" className={btn.ghost} onClick={() => setDialog({ kind: 'message', id: file.id })}>{tl("Message")}</button>
             <button type="button" className={btn.ghost} disabled={busy}
-              onClick={() => window.confirm(tl("Email {0} a temporary password? Their current password stops working.", { 0: file.email })) && run(file.id, 'reset_password', {}, 'Temporary password emailed')}>
+              onClick={async () => await confirmAction(tl("Email {0} a temporary password? Their current password stops working.", { 0: file.email })) && run(file.id, 'reset_password', {}, 'Temporary password emailed')}>
               {tl("Reset password")}
             </button>
             {file.two_factor && (
               <button type="button" className={btn.ghost} disabled={busy}
-                onClick={() => window.confirm(tl("Turn off 2-step verification for {0}? Use this when they lost their phone or email access.", { 0: file.full_name })) && run(file.id, 'reset_2fa', {}, tl('2-step verification turned off'))}>
+                onClick={async () => await confirmAction(tl("Turn off 2-step verification for {0}? Use this when they lost their phone or email access.", { 0: file.full_name })) && run(file.id, 'reset_2fa', {}, tl('2-step verification turned off'))}>
                 {tl("Reset 2-step verification")}
               </button>
             )}
             {file.is_active
-              ? <button type="button" className={btn.danger} disabled={busy} onClick={() => window.confirm(tl("Deactivate {0}? They can't log in until reactivated.", { 0: file.full_name })) && run(file.id, 'deactivate', {}, 'Deactivated')}>{tl("Deactivate")}</button>
+              ? <button type="button" className={btn.danger} disabled={busy} onClick={async () => await confirmAction(tl("Deactivate {0}? They can't log in until reactivated.", { 0: file.full_name })) && run(file.id, 'deactivate', {}, 'Deactivated')}>{tl("Deactivate")}</button>
               : <button type="button" className={btn.primary} disabled={busy} onClick={() => run(file.id, 'reactivate', {}, 'Reactivated')}>{tl("Reactivate")}</button>}
             <button type="button" className={btn.danger} disabled={busy} onClick={removeMember}>{tl("Delete member")}</button>
           </div>

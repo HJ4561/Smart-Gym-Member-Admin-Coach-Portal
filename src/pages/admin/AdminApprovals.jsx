@@ -12,6 +12,7 @@ import { FilterBar, Pager } from '../../components/common/ListTools';
 import { useApi } from '../../hooks/useApi';
 import { useDebounced, useListState } from '../../hooks/useListState';
 import { isAr, locale, tl } from '../../i18n';
+import { confirmAction } from '../../components/confirm';
 
 const STATUS = [
   { value: 'pending', label: tl('Waiting') }, { value: 'approved', label: tl('Approved') },
@@ -126,7 +127,10 @@ function Review({ id, onClose, onDone }) {
 
   const act = async (approve) => {
     // A note usually explains a rejection: make sure "Approve" with a note is meant.
-    if (approve && note.trim() && !window.confirm(tl('You wrote a note. Approve anyway? To refuse this request with your note, press Reject instead.'))) return;
+    if (approve && note.trim() && !await confirmAction(tl('You wrote a note. Approve anyway? To refuse this request with your note, press Reject instead.'))) return;
+    if (!(await confirmAction(approve
+      ? { title: tl('Approve'), confirmText: tl('Approve'), message: tl('Approve “{0}”? It goes live straight away.', { 0: r.title || '' }) }
+      : { title: tl('Reject'), confirmText: tl('Reject'), danger: true, message: tl('Reject “{0}”? They’ll be told why.', { 0: r.title || '' }) }))) return;
     setBusy(true);
     setErrors({});
     try {

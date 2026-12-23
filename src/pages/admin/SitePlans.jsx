@@ -8,6 +8,7 @@ import { BilingualField, Drawer, Empty, PageHeader } from '../../components/site
 import { btn, inputCls, labelCls } from '../../components/site/siteStyles';
 import { formatSAR } from '../../utils/money';
 import { tl } from '../../i18n';
+import { confirmAction } from '../../components/confirm';
 
 const NEW_PLAN = {
   name: '', display_name: '', display_name_ar: '', description: '', description_ar: '',
@@ -178,7 +179,7 @@ function PlanEditor({ plan, onClose, onSaved }) {
   };
 
   const remove = async () => {
-    if (!window.confirm(tl("Delete the plan “{0}”? This can’t be undone.", { 0: plan.display_name }))) return;
+    if (!await confirmAction(tl("Delete the plan “{0}”? This can’t be undone.", { 0: plan.display_name }))) return;
     setSaving(true);
     try {
       await api.deletePlan(plan.id);

@@ -11,6 +11,7 @@ import PersonEditor from '../../components/admin/PersonEditor';
 import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { useDebounced } from '../../hooks/useListState';
 import { tl, locale } from '../../i18n';
+import { confirmAction } from '../../components/confirm';
 
 const NUTRITIONIST_API = {
   create: (b) => adminService.createNutritionist(b),
@@ -301,7 +302,7 @@ function PlanEditor({ plan, onClose, onSaved }) {
   };
 
   const remove = async () => {
-    if (!window.confirm(tl("Delete {0}’s plan with {1}? Their meal log and scans stay.", { 0: plan.member, 1: plan.nutritionist }))) return;
+    if (!await confirmAction(tl("Delete {0}’s plan with {1}? Their meal log and scans stay.", { 0: plan.member, 1: plan.nutritionist }))) return;
     setBusy(true);
     try {
       await adminService.deleteNutritionPlan(plan.id);

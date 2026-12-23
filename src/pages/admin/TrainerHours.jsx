@@ -12,6 +12,7 @@ import { formatGymDateTime } from '../../utils/gymTime';
 import { tl } from '../../i18n';
 import SessionChange from '../../components/sessions/SessionChange';
 import { useDebounced } from '../../hooks/useListState';
+import { confirmAction } from '../../components/confirm';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];   // 0 = Monday
 
@@ -94,7 +95,7 @@ export default function TrainerHours() {
     const msg = status === 'cancelled'
       ? `Cancel ${s.member.name}'s session? SAR ${s.amount_charged} goes back to their locker credit.`
       : `Mark this session as ${status === 'no_show' ? 'a no-show' : 'completed'}?`;
-    if (!window.confirm(msg)) return;
+    if (!await confirmAction(msg)) return;
     try {
       await api.setSessionStatus(s.id, status);
       toast.success(tl("Updated"));

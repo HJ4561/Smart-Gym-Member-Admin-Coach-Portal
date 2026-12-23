@@ -8,6 +8,7 @@ import { BilingualField, Empty, ImageUploader, PageHeader } from '../../componen
 import { btn, inputCls, labelCls } from '../../components/site/siteStyles';
 import { tl } from '../../i18n';
 import { describeKey, groupBySection } from './siteTextLabels';
+import { confirmAction } from '../../components/confirm';
 
 const SEARCH_LIMIT = 150;   // only applies when listing every page at once
 
@@ -191,12 +192,12 @@ function TextsPanel({ page, onChanged }) {
     if (ok) toast.success(tl("Saved {0} text{1}", { 0: ok, 1: ok === 1 ? '' : 's' }));
   };
 
-  const discard = () => {
-    if (window.confirm(tl("Throw away {0} unsaved change(s)?", { 0: dirtyKeys.length }))) setEdits({});
+  const discard = async () => {
+    if (await confirmAction(tl("Throw away {0} unsaved change(s)?", { 0: dirtyKeys.length }))) setEdits({});
   };
 
   const reset = async (row) => {
-    if (!window.confirm(tl("Reset \"{0}\" to the original English and Arabic text?", { 0: describeKey(row.key).label }))) return;
+    if (!await confirmAction(tl("Reset \"{0}\" to the original English and Arabic text?", { 0: describeKey(row.key).label }))) return;
     setBusyKey(row.key);
     try {
       applyRow(await api.resetText(row.key));
@@ -431,7 +432,7 @@ function ImageSlot({ img, onSaved }) {
     }
   };
   const reset = async () => {
-    if (!window.confirm(tl("Remove the uploaded image and go back to the original?"))) return;
+    if (!await confirmAction(tl("Remove the uploaded image and go back to the original?"))) return;
     try {
       onSaved(await api.resetImage(img.key));
       toast.success(tl("Back to the original image"));

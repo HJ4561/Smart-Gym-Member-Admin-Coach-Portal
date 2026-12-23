@@ -8,6 +8,7 @@ import { formatDate, formatRemaining } from '../../utils/membershipTime';
 import { errorMessage } from '../../utils/apiError';
 import QrScanner from '../../components/QrScanner';
 import { tl } from '../../i18n';
+import { confirmAction } from '../../components/confirm';
 
 const PASS_PREFIX = 'SGPASS:';
 
@@ -97,6 +98,8 @@ export default function MemberLookup() {
 
   const endTimer = async () => {
     if (!result?.active_check_in) return;
+    if (!(await confirmAction({ title: tl('End session'), confirmText: tl('End session'),
+      message: tl('Check {0} out now?', { 0: result.member?.full_name || '' }) }))) return;
     setBusy(true);
     try {
       const ci = await adminService.checkOut(result.active_check_in.id);

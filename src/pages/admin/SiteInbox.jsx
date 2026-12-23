@@ -11,6 +11,7 @@ import { useDebounced } from '../../hooks/useListState';
 import { tl, locale } from '../../i18n';
 import { useAuth } from '../../context/AuthContext';
 import { canEdit } from '../../utils/roleHome';
+import { confirmAction } from '../../components/confirm';
 
 const FILTERS = [
   { id: '', label: tl("All"), icon: 'inbox', empty: tl("No messages yet. They appear here when someone uses the contact form.") },
@@ -79,7 +80,7 @@ export default function SiteInbox() {
   };
 
   const remove = async (msg) => {
-    if (!window.confirm(tl("Delete the message from {0} permanently?", { 0: msg.name }))) return;
+    if (!await confirmAction(tl("Delete the message from {0} permanently?", { 0: msg.name }))) return;
     try { await api.deleteMessage(msg.id); toast.success(tl("Deleted")); load(); }
     catch (err) { toast.error(errorMessage(err)); }
   };

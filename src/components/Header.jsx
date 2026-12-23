@@ -8,6 +8,7 @@ import { membersService } from '../services/membersService';
 import { tl, locale } from '../i18n';
 import LangToggle from '../i18n/LangToggle';
 import { MenuButton } from '../layouts/MobileNav';
+import { confirmAction } from './confirm';
 
 const POLL_MS = 10_000;   // new notifications show within seconds; changes made here show at once
 const PUBLIC_SITE = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://smart-gym-three.vercel.app';
@@ -134,7 +135,8 @@ export default function Header() {
 
   // Clears the tokens server- and client-side before leaving.
   const handleLogout = async () => {
-    setOpenDropdown(null);
+    setOpenDropdown(null);         // the menu closes first, then we ask
+    if (!(await confirmAction({ title: tl('Sign out'), message: tl('Do you want to sign out?'), confirmText: tl('Sign out') }))) return;
     try { await logout(); } finally { navigate('/login', { replace: true }); }
   };
 

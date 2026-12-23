@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { clockService, currentPosition } from '../../services/ownerService';
 import { errorMessage } from '../../utils/apiError';
 import { tl } from '../../i18n';
+import { confirmAction } from '../confirm';
 
 const card = 'bg-[#0e0e0f] border border-[#1a1a1e] rounded-xl';
 const btn = 'px-3 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 disabled:opacity-60';
@@ -45,7 +46,7 @@ export default function ClockLocation() {
         <button type="button" disabled={busy} onClick={useHere} className={`${btn} bg-primary-container text-on-primary-container`}>
           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">my_location</span>{tl('Use my location')}</button>
         {loc.set && <button type="button" disabled={busy} onClick={() => save({ lat: loc.lat, lng: loc.lng, radius_m: Number(radius) || 150 })} className={`${btn} border border-[#2a2a2e] text-on-surface`}>{tl('Save distance')}</button>}
-        {loc.set && <button type="button" disabled={busy} onClick={() => window.confirm(tl('Remove the gym location?')) && save({ clear: true })} className={`${btn} border border-rose-500/40 text-rose-400`}>{tl('Remove')}</button>}
+        {loc.set && <button type="button" disabled={busy} onClick={async () => await confirmAction(tl('Remove the gym location?')) && save({ clear: true })} className={`${btn} border border-rose-500/40 text-rose-400`}>{tl('Remove')}</button>}
       </div>
       {err && <p className="text-error text-[12px]" role="alert">{err}</p>}
     </section>

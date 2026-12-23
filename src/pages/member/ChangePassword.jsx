@@ -9,6 +9,7 @@ import { authService } from '../../services/authService';
 import { useAuth } from '../../context/AuthContext';
 import { tl } from '../../i18n';
 import { homeFor, loginFor } from '../../utils/roleHome';
+import { confirmAction } from '../../components/confirm';
 
 const MIN_LENGTH = 8;   // backend: Django MinimumLengthValidator
 
@@ -112,6 +113,7 @@ export default function ChangePassword({ forced = false }) {
   };
 
   const signOut = async () => {
+    if (!(await confirmAction({ title: tl('Sign out'), message: tl('Do you want to sign out?'), confirmText: tl('Sign out') }))) return;
     const where = loginFor(user);
     await logout();
     navigate(where, { replace: true });

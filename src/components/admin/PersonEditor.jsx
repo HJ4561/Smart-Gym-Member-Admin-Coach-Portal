@@ -7,6 +7,7 @@ import { btn, inputCls, labelCls } from '../site/siteStyles';
 import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { tl } from '../../i18n';
 import SaudiPhoneInput from '../SaudiPhoneInput';
+import { confirmAction } from '../confirm';
 
 function Field({ label, error, children, className = '' }) {
   return (
@@ -99,7 +100,7 @@ export default function PersonEditor({ person: trainer, kind = 'trainer', api, o
   };
 
   const remove = async () => {
-    if (!window.confirm(tl('Delete {0}? This can’t be undone.', { 0: f.user_name }))) return;
+    if (!await confirmAction(tl('Delete {0}? This can’t be undone.', { 0: f.user_name }))) return;
     setBusy(true);
     try {
       await api.remove(f.id);

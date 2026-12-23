@@ -14,6 +14,7 @@ import { tl } from '../../i18n';
 import { HIGHLIGHT_ROW, useHighlight } from '../../hooks/useHighlight';
 import HighlightBar from '../../components/admin/HighlightBar';
 import { VideoEditor } from '../coach/CoachVideos';
+import { confirmAction } from '../../components/confirm';
 
 const STATUS = [['', tl("All")], ['active', tl("Active")], ['offline', tl("Offline")], ['untagged', tl("No QR")]];
 const NEW = {
@@ -40,7 +41,7 @@ export default function AdminMachines() {
   const saved = () => { refetch(); refetchStats(); };
 
   const regenerate = async (m) => {
-    if (!window.confirm(tl("Give {0} a new QR code? The printed label stops working — you’ll need to print the new one.", { 0: m.name }))) return;
+    if (!await confirmAction(tl("Give {0} a new QR code? The printed label stops working — you’ll need to print the new one.", { 0: m.name }))) return;
     try {
       const row = await adminService.regenerateQR(m.id);
       toast.success(tl("New code {0}", { 0: row.qr_tag_id }));
@@ -202,7 +203,7 @@ function MachineEditor({ machine, options, onClose, onSaved }) {
   };
 
   const remove = async () => {
-    if (!window.confirm(tl("Delete {0}? Its printed QR label will stop working.", { 0: machine.name }))) return;
+    if (!await confirmAction(tl("Delete {0}? Its printed QR label will stop working.", { 0: machine.name }))) return;
     setBusy(true);
     try {
       await adminService.deleteMachine(machine.id);

@@ -15,6 +15,7 @@ import { formatSAR } from '../../utils/money';
 import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { tl } from '../../i18n';
 import { card, Chip, Page, Skeleton, Tabs, Tile, LIVE_MS } from './ui';
+import { confirmAction } from '../../components/confirm';
 
 const TIERS = [
   ['basic', tl('Basic'), tl('Free for every member.'), 'bg-emerald-500/15 text-emerald-400'],
@@ -202,7 +203,7 @@ export function VideoEditor({ video, machines = [], fixedMachine, api, onClose, 
     }
   };
   const remove = async () => {
-    if (!window.confirm(tl('Delete “{0}”?', { 0: f.title }))) return;
+    if (!await confirmAction(tl('Delete “{0}”?', { 0: f.title }))) return;
     try {
       await api.remove(f.id);
       toast.success(tl('Video deleted'));

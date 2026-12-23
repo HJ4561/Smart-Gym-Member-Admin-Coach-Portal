@@ -11,6 +11,7 @@ import { errorMessage } from '../../utils/apiError';
 import { formatSAR } from '../../utils/money';
 import { getLocalized, tl, locale } from '../../i18n';
 import { LOCKER_CREDIT_ENABLED } from '../../config/features';
+import { confirmAction } from '../../components/confirm';
 
 const ORDER_STATUS = {
   pending: { label: tl("Awaiting payment"), cls: 'bg-primary-container/20 text-primary' },
@@ -186,7 +187,7 @@ export default function Shop() {
   };
 
   const cancelOrder = async (order) => {
-    if (!window.confirm(tl("Cancel order {0}?", { 0: order.order_number }))) return;
+    if (!await confirmAction(tl("Cancel order {0}?", { 0: order.order_number }))) return;
     try {
       await shopService.cancelOrder(order.order_number);
       toast.success(tl("Order cancelled"));

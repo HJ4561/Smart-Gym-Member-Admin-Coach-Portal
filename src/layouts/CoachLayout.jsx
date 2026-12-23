@@ -9,6 +9,7 @@ import { DrawerBackdrop, MenuButton, MobileNavProvider } from './MobileNav';
 import { drawerClasses, useMobileNav } from './mobileNavContext';
 import LangToggle from '../i18n/LangToggle';
 import { tl, locale } from '../i18n';
+import { confirmAction } from '../components/confirm';
 
 const POLL_MS = 10_000;
 
@@ -166,7 +167,7 @@ function CoachHeader({ unread, onRead }) {
                   </button>
                 ))}
                 <button type="button" role="menuitem"
-                  onClick={async () => { setOpen(null); await logout(); navigate('/login', { replace: true }); }}
+                  onClick={async () => { setOpen(null); if (!(await confirmAction({ title: tl('Sign out'), message: tl('Do you want to sign out?'), confirmText: tl('Sign out') }))) return; await logout(); navigate('/login', { replace: true }); }}
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-error/10 text-error text-[12px] font-bold uppercase tracking-wider">
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>{tl('Sign out')}
                 </button>

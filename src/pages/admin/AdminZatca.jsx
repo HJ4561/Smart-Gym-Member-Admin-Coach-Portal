@@ -13,6 +13,7 @@ import { Drawer, Empty, PageHeader } from '../../components/site/SiteUi';
 import { btn, inputCls, labelCls } from '../../components/site/siteStyles';
 import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { tl, locale } from '../../i18n';
+import { confirmAction } from '../../components/confirm';
 
 const TABS = [
   ['overview', tl('Overview'), 'dashboard'],
@@ -711,7 +712,7 @@ function DebitNoteForm({ doc, onIssued }) {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const submit = async (e) => {
     e.preventDefault();
-    if (!window.confirm(tl('Issue a debit note of {0} on {1}? It is signed and sent to ZATCA and can’t be undone.',
+    if (!await confirmAction(tl('Issue a debit note of {0} on {1}? It is signed and sent to ZATCA and can’t be undone.',
       { 0: sar(form.amount || 0), 1: doc.number }))) return;
     setBusy(true);
     setErrors({});
@@ -800,7 +801,7 @@ function Companies({ isAdmin, b2b }) {
   const { data, loading, refetch } = useApi(() => api.companies({ q: q || undefined }), [q]);
   const rows = Array.isArray(data) ? data : [];
   const remove = async (c) => {
-    if (!window.confirm(tl('Remove {0}? Invoices already issued keep its details.', { 0: c.name }))) return;
+    if (!await confirmAction(tl('Remove {0}? Invoices already issued keep its details.', { 0: c.name }))) return;
     try { await api.removeCompany(c.id); toast.success(tl('Company removed')); refetch(); } catch (err) { toast.error(errorMessage(err)); }
   };
   return (

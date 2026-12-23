@@ -9,6 +9,7 @@ import { btn, inputCls, labelCls } from '../site/siteStyles';
 import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { tl } from '../../i18n';
 import { COURSE_CATEGORIES, LEVELS, categoryLabel } from './courseOptions';
+import { confirmAction } from '../confirm';
 
 export function Field({ label, error, children, className = '' }) {
   return (
@@ -96,7 +97,7 @@ export default function CourseEditor({ course, mode = 'admin', api, trainers = [
     () => tl("Sent back to the coach")).then((row) => row && setNote(null));
 
   const remove = async () => {
-    if (!window.confirm(tl("Delete “{0}”? This can’t be undone.", { 0: f.title }))) return;
+    if (!await confirmAction(tl("Delete “{0}”? This can’t be undone.", { 0: f.title }))) return;
     try {
       await api.remove(f.id);
       toast.success(tl("Course deleted"));

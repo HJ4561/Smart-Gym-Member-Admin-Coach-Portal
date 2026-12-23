@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { clockService, currentPosition } from '../services/ownerService';
 import { errorMessage } from '../utils/apiError';
 import { tl, locale } from '../i18n';
+import { confirmAction } from './confirm';
 
 const card = 'bg-[#0e0e0f] border border-[#1a1a1e] rounded-xl';
 const hm = (m) => (m >= 60 ? tl('{0} h {1} min', { 0: Math.floor(m / 60), 1: m % 60 }) : tl('{0} min', { 0: m || 0 }));
@@ -20,6 +21,7 @@ export default function ClockCard() {
 
   const press = async () => {
     const action = s?.on_shift ? 'out' : 'in';
+    if (action === 'out' && !(await confirmAction({ title: tl('Clock out'), confirmText: tl('Clock out'), message: tl('Clock out and end your shift?') }))) return;
     setBusy(true); setErr('');
     try {
       const where = s?.location_required ? await currentPosition() : {};

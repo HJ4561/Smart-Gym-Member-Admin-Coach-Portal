@@ -14,6 +14,7 @@ import { formatSAR } from '../../utils/money';
 import { errorMessage } from '../../utils/apiError';
 import { getLocalized, tl } from '../../i18n';
 import { LOCKER_CREDIT_ENABLED } from '../../config/features';
+import { confirmAction } from '../../components/confirm';
 
 const CANCEL_HOURS = 24;   // same rule as the backend (apps/catalog/views.py REFUND_HOURS)
 const STATUS = {
@@ -43,7 +44,7 @@ export default function MySessions() {
 
   const cancel = async (s) => {
     const paid = s.status === 'scheduled' && Number(s.amount_charged) > 0;
-    if (!window.confirm(paid
+    if (!await confirmAction(paid
       ? (LOCKER_CREDIT_ENABLED
         ? tl('Cancel your session with {0}? {1} goes back to your locker credit.', { 0: s.trainer_name, 1: formatSAR(s.amount_charged) })
         : tl('Cancel your session with {0}? {1} is refunded to the card you paid with.', { 0: s.trainer_name, 1: formatSAR(s.amount_charged) }))

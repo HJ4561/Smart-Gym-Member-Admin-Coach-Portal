@@ -10,6 +10,7 @@ import { btn, inputCls, labelCls } from '../../components/site/siteStyles';
 import { GYM_TZ } from '../../utils/gymTime';
 import { errorMessage } from '../../utils/apiError';
 import { tl, locale } from '../../i18n';
+import { confirmAction } from '../../components/confirm';
 
 // Today in gym time as YYYY-MM-DD (en-CA formats dates that way).
 const iso = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: GYM_TZ }).format(d);
@@ -62,7 +63,7 @@ export default function AdminReports() {
   };
 
   const remove = async (r) => {
-    if (!window.confirm(tl("Delete “{0}”?", { 0: r.name }))) return;
+    if (!await confirmAction(tl("Delete “{0}”?", { 0: r.name }))) return;
     try {
       await reportsService.deleteReport(r.report_id);
       toast.success(tl("Report deleted"));

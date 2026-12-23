@@ -10,6 +10,7 @@ import { FilterBar, Pager } from '../../components/common/ListTools';
 import { Empty, PageHeader } from '../../components/site/SiteUi';
 import { errorMessage } from '../../utils/apiError';
 import { locale, tl } from '../../i18n';
+import { confirmAction } from '../../components/confirm';
 
 const TYPES = [{ value: '', label: tl('All') }, { value: 'course', label: tl('Courses') }, { value: 'trainer', label: tl('Coaches') }];
 const STATUS = [{ value: 'approved', label: tl('Published') }, { value: 'pending', label: tl('Waiting for approval') },
@@ -29,7 +30,7 @@ export default function AdminReviews() {
   const rows = data?.results || [];
 
   const remove = async (r) => {
-    if (!window.confirm(tl('Delete this {0}★ review by {1}? It comes off the page and out of the rating straight away.',
+    if (!await confirmAction(tl('Delete this {0}★ review by {1}? It comes off the page and out of the rating straight away.',
       { 0: r.rating, 1: r.member.name }))) return;
     setBusy(r.id);
     try {

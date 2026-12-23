@@ -11,6 +11,7 @@ import { btn, inputCls, labelCls } from '../../components/site/siteStyles';
 import { tl } from '../../i18n';
 import { HIGHLIGHT_ROW, useHighlight } from '../../hooks/useHighlight';
 import HighlightBar from '../../components/admin/HighlightBar';
+import { confirmAction } from '../../components/confirm';
 
 const STATUS_FILTERS = [
   { id: 'pending', label: tl("Pending") },
@@ -78,7 +79,9 @@ export default function AdminRegistrations() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, search, from, to]);
 
-  const handleApprove = async (id) => {
+  const handleApprove = async (id, name) => {
+    if (!(await confirmAction({ title: tl('Approve signup'), confirmText: tl('Approve'),
+      message: tl('Approve {0}? Their membership starts and they get an email with their sign-in details.', { 0: name || '' }) }))) return;
     setBusyId(id);
     try {
       const res = await adminService.approveRegistration(id);
@@ -109,7 +112,7 @@ export default function AdminRegistrations() {
   };
 
   const handleBulkApproveToday = async () => {
-    if (!window.confirm(tl("Approve all PAID registrations submitted today? Each payment is re-verified with Moyasar; unpaid ones are skipped."))) return;
+    if (!await confirmAction(tl("Approve all PAID registrations submitted today? Each payment is re-verified with Moyasar; unpaid ones are skipped."))) return;
     setBulkBusy(true);
     try {
       const res = await adminService.bulkApproveRegistrations({ onlyToday: true });
@@ -127,7 +130,7 @@ export default function AdminRegistrations() {
 
   const handleBulkApproveAll = async () => {
     if (
-      !window.confirm(
+      !await confirmAction(
         tl("Approve ALL paid registrations (not just today)? Each payment is re-verified with Moyasar. This will create user accounts.")
       )
     )
@@ -390,7 +393,7 @@ export default function AdminRegistrations() {
                         {actionable ? (
                           <>
                             <button
-                              onClick={() => handleApprove(r.id)}
+                              onClick={() => handleApprove(r.id, r.full_name)}
                               disabled={busyId === r.id || !canApprove}
                               title={
                                 canApprove

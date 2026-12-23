@@ -6,6 +6,7 @@ import { NOTIFICATIONS_CHANGED, notificationsService } from '../../services/noti
 import { useApi } from '../../hooks/useApi';
 import { useDebounced } from '../../hooks/useListState';
 import { tl, locale } from '../../i18n';
+import { confirmAction } from '../../components/confirm';
 
 /* ============================================================
    ICON COLOR MAP
@@ -95,6 +96,7 @@ export default function Notifications() {
   };
 
   const handleRemove = async (id) => {
+    if (!(await confirmAction({ title: tl('Remove notification'), confirmText: tl('Remove'), danger: true, message: tl('Remove this notification?') }))) return;
     try {
       await notificationsService.remove(id);
       toast.success(tl("Notification removed"));

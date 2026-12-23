@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { workoutsService } from '../services/workoutsService';
 import { errorMessage } from '../utils/apiError';
 import { getLocalized, tl, locale } from '../i18n';
+import { confirmAction } from './confirm';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -18,6 +19,7 @@ export default function WorkoutCard({ workout, onStartWorkout, starting, onChang
 
   const finish = async () => {
     if (!workout) return;
+    if (!(await confirmAction({ title: tl('Finish workout'), confirmText: tl('Finish'), message: tl('Finish and save this workout? You can’t add more sets to it after.') }))) return;
     setFinishing(true);
     try {
       const done = await workoutsService.complete(workout.id);

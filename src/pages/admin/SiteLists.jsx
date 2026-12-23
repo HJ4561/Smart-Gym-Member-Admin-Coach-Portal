@@ -11,6 +11,7 @@ import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { BilingualField, Drawer, Empty, ImageUploader, PageHeader } from '../../components/site/SiteUi';
 import { btn, inputCls, labelCls } from '../../components/site/siteStyles';
 import { tl, locale } from '../../i18n';
+import { confirmAction } from '../../components/confirm';
 
 const emptyValue = (fd) => (fd.i18n ? { en: '', ar: '' } : '');
 
@@ -96,7 +97,7 @@ export default function SiteLists() {
 
   const remove = async (item) => {
     const title = item.data?.title?.en || `#${item.id}`;
-    if (!window.confirm(tl("Delete \"{0}\" permanently? To take it off the website temporarily, hide it instead.", { 0: title }))) return;
+    if (!await confirmAction(tl("Delete \"{0}\" permanently? To take it off the website temporarily, hide it instead.", { 0: title }))) return;
     try {
       await api.deleteItem(active, item.id);
       setItems((all) => all.filter((i) => i.id !== item.id));

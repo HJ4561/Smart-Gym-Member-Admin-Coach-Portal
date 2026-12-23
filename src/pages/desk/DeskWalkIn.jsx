@@ -16,6 +16,7 @@ import { errorMessage, fieldErrors } from '../../utils/apiError';
 import { formatSAR } from '../../utils/money';
 import { isAr, tl } from '../../i18n';
 import { card, Page, Section } from '../coach/ui';
+import { confirmAction } from '../../components/confirm';
 
 const EMPTY = { full_name: '', email: '', phone: '', iqama_number: '', age: '', gender: '', address: '',
   plan: '', duration_months: 1, facilities: [], payment: 'cash', payment_reference: '', language: isAr ? 'ar' : 'en' };
@@ -62,7 +63,7 @@ export default function DeskWalkIn() {
   const submit = async (e) => {
     e.preventDefault();
     if (!photo) { setErrors({ photo: 'Take their photo — the entrance checks faces against it.' }); return; }
-    if (!window.confirm(tl('Take {0} by {1} and add {2} as a member?', {
+    if (!await confirmAction(tl('Take {0} by {1} and add {2} as a member?', {
       0: formatSAR(quote?.total || 0), 1: f.payment === 'cash' ? tl('cash') : tl('card terminal'), 2: f.full_name || '—' }))) return;
     setBusy(true);
     setErrors({});

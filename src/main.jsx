@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthProvider';
 import App from './App';
 import './index.css';
 import ErrorBoundary from './components/ErrorBoundary';
+import ConfirmHost from './components/ConfirmHost';
 
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -14,6 +15,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <AuthProvider>
   <ErrorBoundary>
         <App />
+        <ConfirmHost />
         </ErrorBoundary>
         <Toaster
           position="top-right"

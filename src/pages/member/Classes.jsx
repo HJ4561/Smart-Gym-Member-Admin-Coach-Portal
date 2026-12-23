@@ -14,6 +14,7 @@ import { errorMessage } from '../../utils/apiError';
 import { formatSAR } from '../../utils/money';
 import { getLocalized, tl, locale } from '../../i18n';
 import { LOCKER_CREDIT_ENABLED } from '../../config/features';
+import { confirmAction } from '../../components/confirm';
 
 const TODAY = (new Date().getDay() + 6) % 7;   // Mon = 0, like the timetable
 const fmtDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
@@ -39,6 +40,8 @@ export default function Classes() {
   const shown = classes.filter((c) => c.day_of_week === day && fits(c));
 
   const act = async (c) => {
+    if (c.my_status && !(await confirmAction({ title: tl('Cancel booking'), confirmText: tl('Yes, cancel'), danger: true,
+      message: tl('Cancel your place in {0}? Someone on the waitlist may take it.', { 0: getLocalized(c, 'name') }) }))) return;
     setBusyId(c.id);
     try {
       const res = c.my_status ? await classesService.cancel(c.id) : await classesService.book(c.id);
@@ -52,7 +55,7 @@ export default function Classes() {
   };
 
   const cancelSession = async (c, date) => {
-    if (!window.confirm((LOCKER_CREDIT_ENABLED
+    if (!await confirmAction((LOCKER_CREDIT_ENABLED
       ? tl("Cancel {0} on {1}? The price goes back to your locker credit.", { 0: getLocalized(c, 'name'), 1: fmtDay(date) })
       : tl("Cancel {0} on {1}? The price is refunded to the card you paid with.", { 0: getLocalized(c, 'name'), 1: fmtDay(date) })))) return;
     try {

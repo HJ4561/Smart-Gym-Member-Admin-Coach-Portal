@@ -15,6 +15,7 @@ import HighlightBar from '../../components/admin/HighlightBar';
 import { useDebounced } from '../../hooks/useListState';
 import { useAuth } from '../../context/AuthContext';
 import { canEdit } from '../../utils/roleHome';
+import { confirmAction } from '../../components/confirm';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const CATEGORIES = [['strength', tl("Strength")], ['hiit', tl("HIIT")], ['combat', tl("Combat")], ['mobility', tl("Mobility")],
@@ -195,7 +196,7 @@ function ClassEditor({ cls, trainers, readOnly, onClose, onSaved }) {
 
   const remove = async () => {
     const n = (cls.booked || 0) + (cls.waitlisted || 0);
-    if (!window.confirm(tl("Remove {0} from the timetable?{1}", { 0: cls.name, 1: n ? ` ${n} booked/waitlisted members will be notified.` : '' }))) return;
+    if (!await confirmAction(tl("Remove {0} from the timetable?{1}", { 0: cls.name, 1: n ? ` ${n} booked/waitlisted members will be notified.` : '' }))) return;
     try {
       await classesService.remove(cls.id);
       toast.success(tl("Class removed"));
@@ -207,7 +208,7 @@ function ClassEditor({ cls, trainers, readOnly, onClose, onSaved }) {
   };
 
   const kick = async (e) => {
-    if (!window.confirm(tl("Remove {0} from this class? They’ll be notified.", { 0: e.name }))) return;
+    if (!await confirmAction(tl("Remove {0} from this class? They’ll be notified.", { 0: e.name }))) return;
     try {
       toast.success((await classesService.removeFromRoster(cls.id, e.id)).detail);
       refetchRoster();
